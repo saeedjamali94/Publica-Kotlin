@@ -1,0 +1,12 @@
+.gradle
+build
+.git
+.github
+.idea
+*.iml
+.vscode
+docs
+**/.DS_Store
+*.log
+.env*
+README.md

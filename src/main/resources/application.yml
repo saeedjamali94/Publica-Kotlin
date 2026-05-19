@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: reportage-market
+  profiles:
+    default: dev
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        format_sql: true
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+  api-docs:
+    path: /v3/api-docs
+
+app:
+  security:
+    jwt:
+      # IMPORTANT: replace this in real environments. 64+ random bytes, base64-encoded.
+      secret: ${APP_JWT_SECRET:Y2hhbmdlLW1lLXBsZWFzZS1jaGFuZ2UtbWUtcGxlYXNlLWNoYW5nZS1tZS1wbGVhc2U=}
+      expiration-ms: ${APP_JWT_EXPIRATION_MS:3600000}
+
+logging:
+  level:
+    root: INFO
+    com.reportagemarket: DEBUG

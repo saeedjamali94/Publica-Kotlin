@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: reportage-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: reportage
+      POSTGRES_USER: reportage
+      POSTGRES_PASSWORD: reportage
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reportage -d reportage"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: reportage-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: reportage
+      DB_USER: reportage
+      DB_PASSWORD: reportage
+      APP_JWT_SECRET: ${APP_JWT_SECRET:-Y2hhbmdlLW1lLXBsZWFzZS1jaGFuZ2UtbWUtcGxlYXNlLWNoYW5nZS1tZS1wbGVhc2U=}
+      APP_JWT_EXPIRATION_MS: ${APP_JWT_EXPIRATION_MS:-3600000}
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres-data:
